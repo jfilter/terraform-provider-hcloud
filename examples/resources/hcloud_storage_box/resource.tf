@@ -51,3 +51,19 @@ resource "hcloud_storage_box" "ssh_key" {
     prevent_destroy = true
   }
 }
+
+# Keep the password out of state with a write-only argument.
+# Change password_wo_version to rotate the password.
+
+ephemeral "random_password" "backup" {
+  length = 32
+}
+
+resource "hcloud_storage_box" "backup" {
+  name             = "backup"
+  storage_box_type = "bx11"
+  location         = "fsn1"
+
+  password_wo         = ephemeral.random_password.backup.result
+  password_wo_version = "2026-12-29"
+}

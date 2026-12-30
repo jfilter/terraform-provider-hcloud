@@ -27,3 +27,20 @@ resource "hcloud_storage_box_subaccount" "team_badger" {
     team = "badger"
   }
 }
+
+# Keep the password out of state with a write-only argument.
+# Change password_wo_version to rotate the password.
+
+ephemeral "random_password" "team_beaver" {
+  length = 32
+}
+
+resource "hcloud_storage_box_subaccount" "team_beaver" {
+  storage_box_id = hcloud_storage_box.main.id
+
+  name           = "beaver"
+  home_directory = "teams/beaver/"
+
+  password_wo         = ephemeral.random_password.team_beaver.result
+  password_wo_version = "2026-12-29"
+}
